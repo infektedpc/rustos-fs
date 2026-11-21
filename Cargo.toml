@@ -1,0 +1,19 @@
+[package]
+name = "rustos-fs"
+version = "0.1.0"
+edition = "2021"
+description = "rustfs: a simple on-disk filesystem for a Rust OS, plus the rustos-mkfs CLI"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "rustos_fs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rustos-mkfs"
+path = "src/bin/rustos-mkfs.rs"
+
+[features]
+# Marker feature: src/reader.rs is core-only and can be copied into a
+# no_std kernel as-is (it uses no std and no alloc).
+no_std = []
