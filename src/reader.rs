@@ -250,7 +250,16 @@ pub fn file_size(image: &[u8], path: &str) -> Result<u64, FsError> {
 pub fn list_dir_into(image: &[u8], path: &str, out: &mut [DirEntry]) -> Result<usize, FsError> {
     let sb = Superblock::parse(image)?;
     let id = find_inode(image, &sb, path)?;
-    let dir = read_inode(image, &sb, id)?;
+    list_dir_inode_into(image, &sb, id, out)
+}
+
+/// List a directory *inode* into `out` (Batch 14: the kernel's fd
+/// table holds inode numbers, not paths, so a directory `read`
+/// lists by inode, not by re-resolving a path). Returns the entry
+/// count. Err(BufferTooSmall) if there are more entries than `out`
+/// holds.
+pub fn list_dir_inode_into(image: &[u8], sb: &Superblock, dir_id: u32, out: &mut [DirEntry]) -> Result<usize, FsError> {
+    let dir = read_inode(image, sb, dir_id)?;
     if dir.file_type != FILE_TYPE_DIR { return Err(FsError::NotADirectory); }
     if dir.block_count == 0 { return Ok(0); }
     let block = block_range(image, dir.direct[0])?;

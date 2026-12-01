@@ -14,6 +14,10 @@ name = "rustos-mkfs"
 path = "src/bin/rustos-mkfs.rs"
 
 [features]
-# Marker feature: src/reader.rs is core-only and can be copied into a
-# no_std kernel as-is (it uses no std and no alloc).
+# Build the library for a `no_std` target (core + alloc): the std-only
+# parts of src/lib.rs (`std::fs`, `std::io`, the `std::error::Error`
+# impl, `load_from_file`/`save_to_file`) are gated off, and
+# `Filesystem` itself — create / write / mkdir / read / list — works
+# in the kernel (Batch 14). The `rustos-mkfs` binary stays host-only
+# and is not built with this feature on.
 no_std = []
